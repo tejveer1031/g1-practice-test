@@ -363,10 +363,10 @@ const app=$('#app');
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const pick=(a,n)=>shuffle(a).slice(0,n);
 const L='ABCD';
-let st={phase:'start',instant:false,qs:[],ord:{},ans:{},cur:0,confirm:false,wrongOnly:false,restart:false,sent:false};
+let st={phase:'start',instant:false,qs:[],ord:{},ans:{},cur:0,confirm:false,wrongOnly:false,restart:false,sent:false,name:'',needName:false};
 const save=()=>{try{window.claude?.hot?.snapshot(()=>st)}catch(e){}try{localStorage.setItem('g1-state',JSON.stringify(st))}catch(e){}};
 const FORM={url:'https://docs.google.com/forms/d/e/1FAIpQLSeG7bqHWRdtBBk76U2pXxH5CY2pqxXo5PxvjRCdlZexD9ucEA/formResponse',entry:'entry.998938230'};
-function report(label){const {s,r}=score();const done=st.qs.filter(i=>st.ans[i]!==undefined).length;const pl=(q,id,o)=>q.o[o].p?'Picture '+L[st.ord[id].indexOf(o)]:q.o[o];const rows=st.qs.map((id,i)=>({q:Q[id],id,a:st.ans[id],i})).filter(x=>x.a!==0).map(x=>[`Question ${x.i+1} (${x.i<20?'Road signs':'Rules of the road'})`,x.q.q,`  Answer given: ${x.a===undefined?'No answer':pl(x.q,x.id,x.a)}`,`  Correct answer: ${pl(x.q,x.id,0)}`,`  Why: ${x.q.ex}`,''].join('\n'));return [`${label}: Road signs ${s} of 20, Rules of the road ${r} of 20`,`Date: ${new Date().toLocaleString()}`,'Pass mark: 18 of 20 in each section',`Answered: ${done} of 40`,`Wrong or not answered: ${rows.length}`,'',...rows].join('\n')}
+function report(status){const {s,r}=score();const pl=(q,id,o)=>q.o[o].p?'Picture '+L[st.ord[id].indexOf(o)]:q.o[o];return JSON.stringify({v:1,name:(st.name||'').trim()||'No name',status,signs:s,rules:r,answered:st.qs.filter(i=>st.ans[i]!==undefined).length,date:new Date().toISOString(),wrong:st.qs.map((id,i)=>({q:Q[id],id,a:st.ans[id],i})).filter(x=>x.a!==0).map(x=>({n:x.i+1,sec:x.i<20?'Road signs':'Rules of the road',q:x.q.q,given:x.a===undefined?'No answer':pl(x.q,x.id,x.a),correct:pl(x.q,x.id,0),why:x.q.ex}))})}
 function post(text){if(!FORM.url)return Promise.reject();const body=new URLSearchParams();body.append(FORM.entry,text);return fetch(FORM.url,{method:'POST',mode:'no-cors',body})}
 function sendResult(){if(!FORM.url)return;const {s,r}=score();st.sent='sending';post(report(s>=18&&r>=18?'PASS':'FAIL')).then(()=>{st.sent='yes';render()}).catch(()=>{st.sent='no';render()})}
 const hist=()=>{try{return JSON.parse(localStorage.getItem('g1-history')||'[]')}catch(e){return[]}};
@@ -405,6 +405,7 @@ function viewStart(){
     </div>
     <p class="muted">Many questions use pictures. Some show four pictures and ask which one is correct. Others show two cars and ask who must yield or who is at fault.</p>
     <p class="muted">The result and the correct answers are shown at the end of the test.</p>
+    <div><label for="pname" style="font-weight:600;display:block;margin-bottom:6px">Your name</label><input id="pname" type="text" autocomplete="name" maxlength="60" value="${esc(st.name||'').replace(/"/g,'&quot;')}" style="font:inherit;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:8px;padding:10px 12px;width:100%;max-width:360px"><p class="small muted" style="margin-top:6px">Your name and your result are sent to the person who set up the test.</p>${st.needName?'<p class="note no" style="margin-top:8px">Type your name to start the test.</p>':''}</div>
     <div class="row"><button class="btn" id="start">Start the test</button></div>
   </div>
   ${h.length?`<div class="card"><h3>Past attempts on this device</h3><table><thead><tr><th>Date</th><th>Signs</th><th>Rules</th><th>Result</th></tr></thead><tbody>${h.map(r=>`<tr><td>${esc(r.d)}</td><td>${r.s} / 20</td><td>${r.r} / 20</td><td style="color:var(${r.s>=18&&r.r>=18?'--good':'--bad'});font-weight:600">${r.s>=18&&r.r>=18?'Pass':'Fail'}</td></tr>`).join('')}</tbody></table></div>`:''}
@@ -475,7 +476,8 @@ app.addEventListener('click',e=>{
   if(b.dataset.pick!==undefined){const id=st.qs[st.cur];if(st.instant&&st.ans[id]!==undefined)return;st.ans[id]=+b.dataset.pick;st.confirm=false;render();return}
   if(b.dataset.go!==undefined){st.cur=+b.dataset.go;st.confirm=false;render();window.scrollTo(0,0);return}
   switch(b.id){
-    case'start':case'again':newTest();window.scrollTo(0,0);break;
+    case'start':if(!(st.name||'').trim()){st.needName=true;render();const f=$('#pname');if(f)f.focus();break}
+    case'again':st.needName=false;newTest();window.scrollTo(0,0);break;
     case'next':st.cur=Math.min(39,st.cur+1);st.confirm=false;render();window.scrollTo(0,0);break;
     case'back':st.cur=Math.max(0,st.cur-1);st.confirm=false;render();window.scrollTo(0,0);break;
     case'finish':case'finish2':tryFinish();break;
@@ -484,10 +486,11 @@ app.addEventListener('click',e=>{
     case'home':st.phase='start';render();window.scrollTo(0,0);break;
     case'restart':st.restart=true;render();break;
     case'restartNo':st.restart=false;render();break;
-    case'restartYes':if(st.qs.some(i=>st.ans[i]!==undefined))post(report('NOT FINISHED (restarted)')).catch(()=>{});newTest();window.scrollTo(0,0);break;
+    case'restartYes':if(st.qs.some(i=>st.ans[i]!==undefined))post(report('NOT FINISHED')).catch(()=>{});newTest();window.scrollTo(0,0);break;
     case'resend':sendResult();render();break;
   }
 });
+app.addEventListener('input',e=>{if(e.target.id==='pname'){st.name=e.target.value;save()}});
 app.addEventListener('change',e=>{
   if(e.target.id==='instant'){st.instant=e.target.checked;save()}
   if(e.target.id==='wrongOnly'){st.wrongOnly=e.target.checked;render()}
