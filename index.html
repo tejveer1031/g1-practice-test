@@ -498,8 +498,9 @@ app.addEventListener('change',e=>{
   if(e.target.id==='wrongOnly'){st.wrongOnly=e.target.checked;render()}
 });
 addEventListener('claude:export',e=>{try{e.detail.setRows('#list',st.qs.map((id,i)=>({Section:i<20?'Signs':'Rules',Question:Q[id].q,'Your answer':st.ans[id]===undefined?'':(Q[id].o[st.ans[id]].p?'Picture':Q[id].o[st.ans[id]]),Correct:Q[id].o[0].p?'Picture':Q[id].o[0],Explanation:Q[id].ex})))}catch(x){}});
-function start(d){ if(!(d&&d.phase)){try{d=JSON.parse(localStorage.getItem('g1-state')||'{}')}catch(e){d={}}} if(d&&d.phase&&Array.isArray(d.qs)&&d.qs.every(i=>Q[i]))st={...st,...d,instant:false,restart:false};if(st.sent==='sending')st.sent='no'; render(); }
+function start(d){ if(!(d&&d.phase)){try{d=JSON.parse(localStorage.getItem('g1-state')||'{}')}catch(e){d={}}} if(d&&d.phase&&Array.isArray(d.qs)&&d.qs.every(i=>Q[i]))st={...st,...d,instant:false,restart:false};if(st.sent==='sending')st.sent='no';if(st.phase==='test'&&!st.aid){st.aid=Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36)} render(); }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+if(st.phase==='test')progress(true);
 </script>
 </body>
 </html>
