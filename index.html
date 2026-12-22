@@ -357,6 +357,107 @@ rl('It is more dangerous to drive at the maximum speed limit at night than in da
 rl('While waiting to turn left at an intersection, your front wheels should be:',['Straight, until you can complete the turn','Turned to the left, ready to go','Turned to the right','Turned slightly left to show your intention'],'Do not turn your steering wheel to the left until you can complete the turn. With wheels turned, you could be pushed into oncoming traffic.');
 rl('Before opening the door of your parked vehicle on the road side, you should:',['Make sure you will not endanger any person or vehicle, and take extra care for cyclists','Open the door quickly and step out','Sound your horn first','Switch on your hazard lights and open the door'],'Never open the door without first making sure you will not endanger others or interfere with traffic. Improper opening of a vehicle door is three demerit points.');
 
+/* ---------- pictures for the text questions (matched by the start of the question) ---------- */
+const BG=(c=GR)=>`<rect width="200" height="200" fill="${c}"/>`;
+const RV=(x=60,w=80,line=Y)=>`<rect x="${x}" width="${w}" height="200" fill="${RD}"/><path d="M${x+w/2} 0V200" stroke="${line}" stroke-width="2"/>`;
+const RH=(y=60,h=80,line=Y)=>`<rect y="${y}" width="200" height="${h}" fill="${RD}"/><path d="M0 ${y+h/2}H200" stroke="${line}" stroke-width="2"/>`;
+const T=(x,y,t,s=11,c='#111')=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="Arial,sans-serif" font-size="${s}" font-weight="700" fill="${c}">${t}</text>`;
+const tag=(x,y,t,f='#fff',c='#111')=>{const w=t.length*6.3+12;return `<rect x="${x-w/2}" y="${y-12}" width="${w}" height="17" rx="4" fill="${f}" stroke="#111"/>`+T(x,y+1,t,10.5,c)};
+const QT=t=>tag(100,188,t,Y);
+const meas=(x1,y1,x2,y2,t)=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#fff" stroke-width="2.5" marker-start="url(#ah)" marker-end="url(#ah)"/>`+tag((x1+x2)/2+(x1===x2?26:0),(y1+y2)/2-(y1===y2?13:0),t,Y);
+const TL=(x,y,on='',fl=0)=>{const c=(k,col)=>on.includes(k)?col:'#3a3f45';const ray=(cy)=>`<path d="M${x-22} ${cy}h-8M${x+22} ${cy}h8M${x-19} ${cy-10}l-6 -5M${x+19} ${cy-10}l6 -5M${x-19} ${cy+10}l-6 5M${x+19} ${cy+10}l6 5" stroke="#111" stroke-width="2.5"/>`;return `<rect x="${x-15}" y="${y-38}" width="30" height="76" rx="6" fill="#111"/><circle cx="${x}" cy="${y-23}" r="9.5" fill="${c('r',R)}"/><circle cx="${x}" cy="${y}" r="9.5" fill="${c('y',Y)}"/><circle cx="${x}" cy="${y+23}" r="9.5" fill="${c('g','#18c24b')}"/>`+(fl?ray(on.includes('r')?y-23:on.includes('y')?y:y+23)+tag(x,y+56,'FLASHING'):'')};
+const SC=i=>D(BG('#cfd8df')+i);
+const LIC=(cls,extra='')=>`<rect x="26" y="36" width="148" height="92" rx="9" fill="#fff" stroke="#111" stroke-width="2"/><path d="M26 58V45a9 9 0 0 1 9 -9H165a9 9 0 0 1 9 9V58Z" fill="#0b5cab"/>`+T(100,52,"ONTARIO DRIVER'S LICENCE",9.5,'#fff')+`<circle cx="56" cy="86" r="14" fill="#cfd8df" stroke="#111"/><path d="M40 118 q16 -24 32 0Z" fill="#cfd8df" stroke="#111"/>`+T(126,88,'CLASS '+cls,15)+extra;
+const stamp=(t,y=110)=>`<g transform="rotate(-8 126 ${y})"><rect x="${126-t.length*3.5-6}" y="${y-12}" width="${t.length*7+12}" height="18" rx="3" fill="#fff" stroke="${R}" stroke-width="2"/>`+T(126,y+1,t,10.5,R)+`</g>`;
+const CARTOP=(d,p,back='')=>SC(`<rect x="50" y="18" width="100" height="150" rx="26" fill="${CB}" stroke="#111" stroke-width="2"/><rect x="62" y="38" width="76" height="24" rx="8" fill="#dff1ff" stroke="#111"/><circle cx="78" cy="88" r="15" fill="#fff" stroke="#111"/><circle cx="122" cy="88" r="15" fill="#fff" stroke="#111"/>`+T(78,92,d,10)+T(122,92,p,10)+`<rect x="62" y="114" width="76" height="34" rx="8" fill="#fff" stroke="#111"/>`+back);
+const veh=(x,y,deg,c,w=22,h=52,extra='')=>`<g transform="translate(${x} ${y}) rotate(${deg})"><rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="4" fill="${c}" stroke="#111" stroke-width="1.5"/><rect x="${-w/2+3}" y="${-h/2+4}" width="${w-6}" height="7" rx="2" fill="#dff1ff"/>${extra}</g>`;
+const polCar=(x,y,deg)=>`<g transform="translate(${x} ${y}) rotate(${deg})"><rect x="-9" y="-16" width="18" height="32" rx="5" fill="#fff" stroke="#111" stroke-width="1.5"/><rect x="-6.5" y="-11" width="13" height="6" rx="2" fill="#dff1ff"/><rect x="-8" y="-2" width="8" height="5" fill="${R}"/><rect x="0" y="-2" width="8" height="5" fill="#1d6fd6"/></g>`;
+const fireT=(x,y,deg)=>veh(x,y,deg,R,22,54,`<rect x="-8" y="-8" width="16" height="4" fill="#fff"/><rect x="-3" y="-2" width="6" height="22" fill="#ddd"/>`);
+const amb=(x,y,deg)=>veh(x,y,deg,'#fff',22,48,`<path d="M-2 0h4v-6h-4zM-6 -5h12v4h-12z" fill="${R}" transform="translate(0 8)"/><rect x="-8" y="-12" width="6" height="4" fill="${R}"/><rect x="2" y="-12" width="6" height="4" fill="#1d6fd6"/>`);
+const sbus=(x,y,deg)=>veh(x,y,deg,'#ffc400',22,54,`<circle cx="-7" cy="23" r="2.5" fill="${R}"/><circle cx="7" cy="23" r="2.5" fill="${R}"/><circle cx="-7" cy="-23" r="2.5" fill="${R}"/><circle cx="7" cy="-23" r="2.5" fill="${R}"/>`);
+const ped=(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="8" ry="4.5" fill="#333"/><circle cx="${x}" cy="${y}" r="4.5" fill="#f1c27d" stroke="#111"/>`;
+const bikeTop=(x,y)=>`<path d="M${x} ${y-14}V${y+14}" stroke="#111" stroke-width="3"/><ellipse cx="${x}" cy="${y}" rx="7" ry="4" fill="#0a7d3c"/><circle cx="${x}" cy="${y}" r="4" fill="#f1c27d" stroke="#111"/>`;
+const TRK=(y)=>`<path d="M0 ${y-5}H200M0 ${y+5}H200" stroke="#ddd" stroke-width="2"/><path d="${[...Array(14)].map((_,i)=>`M${4+i*15} ${y-9}v18`).join('')}" stroke="#7a5a3a" stroke-width="3"/>`;
+const TRKV=(x)=>`<path d="M${x-5} 0V200M${x+5} 0V200" stroke="#ddd" stroke-width="2"/><path d="${[...Array(14)].map((_,i)=>`M${x-9} ${4+i*15}h18`).join('')}" stroke="#7a5a3a" stroke-width="3"/>`;
+const NIGHT='#1b2430';
+const beam=(x,y,len)=>`<polygon points="${x-6},${y} ${x+6},${y} ${x+22},${y-len} ${x-22},${y-len}" fill="#ffe98a" opacity=".45"/>`;
+const sign=(x,y,l1,l2)=>`<rect x="${x-22}" y="${y-30}" width="44" height="60" rx="4" fill="#fff" stroke="#111" stroke-width="2"/>`+T(x,y-15,l1,7.5)+T(x,y+16,l2,24);
+const crash=(x,y)=>`<polygon points="${x},${y-12} ${x+4},${y-4} ${x+12},${y-6} ${x+7},${y+2} ${x+12},${y+9} ${x+3},${y+7} ${x},${y+14} ${x-3},${y+7} ${x-12},${y+9} ${x-7},${y+2} ${x-12},${y-6} ${x-4},${y-4}" fill="${Y}" stroke="${R}" stroke-width="2"/>`;
+const cal=(x,y,t)=>`<rect x="${x-24}" y="${y-22}" width="48" height="46" rx="5" fill="#fff" stroke="#111" stroke-width="2"/><rect x="${x-24}" y="${y-22}" width="48" height="13" rx="5" fill="${R}"/>`+T(x,y+12,t,13);
+const tester=(t)=>`<rect x="58" y="34" width="84" height="120" rx="12" fill="#2b3138" stroke="#111" stroke-width="2"/><rect x="68" y="48" width="64" height="38" rx="4" fill="#bfe3c0" stroke="#111"/>`+T(100,73,t,15)+`<rect x="86" y="14" width="28" height="22" rx="4" fill="#9aa5b1" stroke="#111"/><circle cx="84" cy="116" r="9" fill="${R}"/><circle cx="116" cy="116" r="9" fill="#18c24b"/>`;
+const xwalk=(y)=>`<path d="M60 ${y-8}H140M60 ${y+8}H140" stroke="#fff" stroke-width="3"/><path d="M80 ${y-20}l10 10m0 -10l-10 10M110 ${y+12}l10 10m0 -10l-10 10" stroke="#fff" stroke-width="2"/>`;
+const XR=(o)=>D(xroad(o));
+const IMG=[
+['As a G1 driver, your blood-alcohol',()=>SC(LIC('G1')+tag(100,160,'BLOOD-ALCOHOL LEVEL ?',Y))],
+['The accompanying driver who sits',()=>CARTOP('G1','?',QT('ACCOMPANYING DRIVER'))],
+['As a G1 driver, you must not drive between',()=>D(BG(NIGHT)+`<circle cx="160" cy="36" r="16" fill="#f4f1c9"/><circle cx="167" cy="31" r="14" fill="${NIGHT}"/>`+RV()+beam(120,118,60)+car(120,136,0,CA,'')+tag(48,30,'G1 DRIVER')+QT('NOT ALLOWED: ? TO ?'))],
+['When may a G1 driver drive on a 400-series',()=>D(BG()+RV(40,120,'#fff')+`<path d="M80 0V200M120 0V200" stroke="#fff" stroke-width="2" stroke-dasharray="12 10"/><path d="M158 30h30v22q0 14 -15 20q-15 -6 -15 -20z" fill="#fff" stroke="#111" stroke-width="2"/>`+T(173,52,'401',12)+car(140,140,0,CA,'')+tag(60,20,'MAX 100')+QT('G1 DRIVER: ALLOWED ?'))],
+['Who may sit in the front seat beside a G1',()=>CARTOP('G1','?',QT('FRONT PASSENGER SEAT'))],
+['Level One of graduated licensing lasts',()=>SC(LIC('G1')+cal(60,160,'12')+tag(136,160,'WITH COURSE: ?',Y))],
+['If you break any of the graduated-licensing',()=>SC(LIC('G1',stamp('SUSPENDED'))+QT('FOR ? DAYS'))],
+['As a Level One or Level Two driver, your licence is suspended',()=>SC(LIC('G1',stamp('SUSPENDED 60 DAYS'))+QT('AT ? DEMERIT POINTS'))],
+['As a Level One driver, you will get a warning',()=>SC(LIC('G1')+`<rect x="60" y="140" width="80" height="34" fill="#fff" stroke="#111" stroke-width="2"/><path d="M60 140l40 20l40 -20" fill="none" stroke="#111" stroke-width="2"/>`+T(100,192,'WARNING LETTER AT ? POINTS',10))],
+['A fully licensed driver who collects 15',()=>SC(LIC('G',stamp('15 POINTS'))+QT('SUSPENDED ? DAYS'))],
+['Demerit points stay on your record',()=>SC(LIC('G',stamp('DEMERIT POINTS'))+cal(100,160,'?'))],
+['How many demerit points do you get for failing to remain',()=>D(BG()+RV()+car(118,120,20,CT,'')+crash(108,100)+car(84,74,180,CA,'')+arw('M84 52V16')+tag(150,30,'DRIVES AWAY')+QT('? DEMERIT POINTS'))],
+['How many demerit points do you get for failing to stop for a school bus',()=>D(BG()+RV()+sbus(120,90,0)+car(84,120,0,CA,'')+arw('M84 98V40')+QT('? DEMERIT POINTS'))],
+['How many demerit points do you get for following too closely',()=>D(BG()+RV()+car(120,82,0,CB,'')+car(120,118,0,CA,'')+QT('? DEMERIT POINTS'))],
+['How many demerit points do you get for exceeding the speed limit by 16',()=>D(BG()+RV()+sign(172,50,'MAXIMUM','50')+car(120,120,0,CA,'')+tag(120,160,'70 km/h')+QT('? DEMERIT POINTS'))],
+['How many demerit points do you get for driving while holding',()=>SC(`<circle cx="100" cy="86" r="52" fill="none" stroke="#111" stroke-width="10"/><circle cx="100" cy="86" r="12" fill="#111"/><path d="M100 86V138M100 86L56 66M100 86L144 66" stroke="#111" stroke-width="8"/><rect x="132" y="30" width="34" height="58" rx="6" fill="#111"/><rect x="136" y="36" width="26" height="42" fill="#9ad0ff"/>`+QT('? DEMERIT POINTS'))],
+['A driver who does not wear a seatbelt',()=>SC(`<rect x="62" y="24" width="76" height="120" rx="16" fill="#8a8f96" stroke="#111" stroke-width="2"/><circle cx="100" cy="56" r="16" fill="#f1c27d" stroke="#111"/><path d="M72 140q28 -70 56 0Z" fill="#1d6fd6" stroke="#111"/><path d="M70 60L134 140" stroke="#111" stroke-width="7" stroke-dasharray="9 7"/>`+tag(100,164,'NO SEATBELT',R,'#fff')+QT('? DEMERIT POINTS'))],
+['Who is responsible for making sure that passengers under 16',()=>CARTOP('?','',`<circle cx="100" cy="131" r="11" fill="#f1c27d" stroke="#111"/>`+T(100,135,'12',9)+QT('PASSENGER UNDER 16'))],
+['After you change your name or address',()=>SC(LIC('G')+`<path d="M40 150h36l12 -14l12 14h60v34H40z" fill="#fff" stroke="#111" stroke-width="2"/>`+T(100,172,'NEW ADDRESS: TELL IN ? DAYS',9.5))],
+['When may you lend your driver',()=>SC(LIC('G')+`<path d="M100 134V158" stroke="#111" stroke-width="3" marker-end="url(#ah)"/><circle cx="100" cy="170" r="9" fill="#f1c27d" stroke="#111"/>`+tag(152,160,'LEND ?',Y))],
+['A fully licensed driver registers a blood-alcohol',()=>SC(tester('.05-.08')+tag(100,172,'WARN RANGE: FIRST TIME',Y)+T(100,194,'SUSPENDED ? DAYS',10))],
+['If your blood-alcohol concentration is more than .08',()=>SC(tester('OVER .08')+QT('SUSPENDED ? DAYS'))],
+['Drivers of what age must have',()=>SC(tester('.00')+QT('REQUIRED UP TO AGE ?'))],
+['When you come from behind a stopped school bus',()=>D(BG()+RV()+sbus(120,50,0)+car(120,150,0,CA,'')+meas(150,80,150,132,'? m'))],
+['A train is coming at a railway crossing',()=>D(BG()+RV()+TRK(50)+`<rect x="0" y="38" width="96" height="24" rx="4" fill="#2b3138" stroke="#111"/>`+car(120,140,0,CA,'')+meas(150,62,150,122,'? m'))],
+['You may not park within how many metres of a fire hydrant',()=>D(BG('#c9ccd1')+`<rect width="120" height="200" fill="${RD}"/><path d="M120 0V200" stroke="#fff" stroke-width="4"/><circle cx="140" cy="60" r="9" fill="${R}" stroke="#111" stroke-width="2"/><rect x="134" y="56" width="12" height="8" fill="${R}" stroke="#111"/>`+car(104,140,0,CA,'')+meas(160,62,160,124,'? m')+tag(160,36,'HYDRANT'))],
+['You may not park within how many metres of an intersection that has no',()=>D(BG()+RV()+RH(0,54)+car(128,130,0,CA,'')+meas(160,56,160,114,'? m')+tag(46,80,'NO LIGHTS'))],
+['You may not park within how many metres of an intersection controlled',()=>D(BG()+RV()+RH(0,54)+TL(34,110,'g')+car(128,140,0,CA,'')+meas(160,56,160,124,'? m'))],
+['You may not park within how many metres of the nearest rail',()=>D(BG()+RV()+TRK(40)+car(128,140,0,CA,'')+meas(160,48,160,124,'? m'))],
+['Never park on a curve or hill where',()=>D(BG()+`<path d="M20 200C20 100 100 110 100 0" fill="none" stroke="${RD}" stroke-width="60"/>`+car(46,150,8,CA,'')+T(150,60,'CURVE',11)+QT('CLEAR VIEW NEEDED: ? m'))],
+['At night you must switch to low-beam headlights within',()=>D(BG(NIGHT)+RV()+beam(120,150,46)+car(120,168,0,CA,'')+car(80,36,180,CB,'')+meas(160,52,160,152,'? m')+tag(46,20,'ONCOMING'))],
+['When following another vehicle at night',()=>D(BG(NIGHT)+RV()+beam(120,150,46)+car(120,168,0,CA,'')+car(120,50,0,CB,'')+meas(160,66,160,152,'? m')+tag(46,20,'FOLLOWING'))],
+['Headlights must be turned on',()=>D(`<rect width="200" height="110" fill="#f3a65a"/><circle cx="100" cy="110" r="34" fill="#ffd21f"/><rect y="110" width="200" height="90" fill="#3f5a3a"/><path d="M70 200L92 110H108L130 200Z" fill="${RD}"/>`+car(100,170,0,CA,'')+tag(100,24,'SUNSET')+QT('HEADLIGHTS ON FROM ?'))],
+['Never make a U-turn unless you can see',()=>D(BG()+RV()+`<path d="M120 150V90a20 20 0 0 0 -40 0V130" fill="none" stroke="#fff" stroke-width="3.5" stroke-dasharray="7 4" marker-end="url(#ah)"/>`+car(120,168,0,CA,'')+meas(170,20,170,180,'? m'))],
+['It is illegal to follow a fire vehicle',()=>D(BG()+RV()+fireT(120,46,0)+car(120,160,0,CA,'')+meas(160,76,160,142,'? m'))],
+['Passing is not permitted within how many metres of a pedestrian crossover',()=>D(BG()+RV()+xwalk(40)+car(120,150,0,CA,'')+car(120,104,0,CT,'')+meas(170,50,170,134,'? m')+tag(30,40,'CROSSOVER'))],
+['Where no speed limit is posted, the maximum speed in cities',()=>D(BG('#9aa5b1')+`<rect x="4" y="30" width="44" height="80" fill="#6b7480" stroke="#111"/><rect x="150" y="50" width="46" height="100" fill="#59616c" stroke="#111"/><rect x="8" y="120" width="40" height="60" fill="#7c8591" stroke="#111"/>`+RV()+car(120,140,0,CA,'')+sign(172,26,'MAXIMUM','?')+tag(40,16,'CITY'))],
+['Where no speed limit is posted, the maximum speed outside',()=>D(BG()+`<circle cx="26" cy="50" r="16" fill="#3f7a3a"/><circle cx="34" cy="130" r="18" fill="#3f7a3a"/><circle cx="172" cy="120" r="16" fill="#3f7a3a"/>`+RV()+car(120,140,0,CA,'')+sign(172,36,'MAXIMUM','?')+tag(34,16,'COUNTRY'))],
+['A safe following distance in good conditions',()=>D(BG()+RV()+car(120,40,0,CB,'')+car(120,160,0,CA,'')+meas(160,58,160,142,'? sec'))],
+['When passing a cyclist, you must leave',()=>D(BG()+RV()+bikeTop(128,100)+car(96,100,0,CA,'')+meas(106,60,127,60,'? m'))],
+['By law, you must report a collision to the police',()=>D(BG()+RV()+car(118,112,0,CA,'')+car(112,78,160,CB,'')+crash(116,94)+QT('REPORT IF DAMAGE OVER $ ?'))],
+['Your vehicle stalls on railway tracks',()=>D(BG()+RV()+TRK(60)+car(120,60,0,CA,'')+ped(40,150)+ped(54,160)+meas(30,72,30,140,'? m'))],
+['You face a red light and want to turn right',()=>D(xroad()+TL(40,40,'r')+arw('M115 140 Q115 115 150 115')+car(115,158,0,CA,''))],
+['When may you turn left on a red light',()=>D(BG()+`<rect x="70" width="60" height="200" fill="${RD}"/><rect y="70" width="200" height="60" fill="${RD}"/>`+TL(40,40,'r')+tag(160,150,'ONE WAY')+tag(40,150,'ONE WAY ?')+arw('M100 140 Q100 100 60 100')+car(100,160,0,CA,''))],
+['You face a flashing green light',()=>SC(TL(100,84,'g',1))],
+['A yellow light means',()=>SC(TL(100,96,'y'))],
+['A flashing red light means',()=>SC(TL(100,84,'r',1))],
+['A flashing yellow light at an intersection',()=>SC(TL(100,84,'y',1))],
+['The traffic lights at an intersection are not working',()=>D(xroad()+TL(40,40,'')+car(115,158,0,CA,'')+car(42,115,90,CB,'')+tag(150,40,'POWER OUT'))],
+['A police officer directs you to go through a red light',()=>D(xroad()+TL(40,40,'r')+ped(100,100)+`<path d="M104 96l12 -12" stroke="#111" stroke-width="3"/>`+tag(150,40,'OFFICER')+car(115,158,0,CA,''))],
+['At a pedestrian crossover, a pedestrian is crossing',()=>D(BG()+RV()+xwalk(60)+ped(86,60)+arw('M78 60H64')+car(120,130,0,CA,''))],
+['An emergency vehicle comes up behind you',()=>D(BG()+RV(40,120)+`<path d="M80 0V200M120 0V200" stroke="#fff" stroke-width="2" stroke-dasharray="12 10"/>`+car(100,70,0,CA,'')+amb(100,150,0)+tag(160,150,'SIREN ON'))],
+['You approach a police car stopped at the roadside',()=>D(BG()+`<rect x="40" width="90" height="200" fill="${RD}"/><rect x="130" width="30" height="200" fill="#8a8f96"/><path d="M85 0V200" stroke="#fff" stroke-width="2" stroke-dasharray="12 10"/><path d="M130 0V200" stroke="#fff" stroke-width="2"/>`+polCar(145,60,0)+car(108,160,0,CA,'')+tag(100,14,'LIGHTS FLASHING'))],
+['Two vehicles facing each other in an intersection',()=>D(xroad()+car(108,118,0,CA,'A')+car(92,82,180,CB,'B')+tag(100,14,'BOTH WANT TO TURN LEFT'))],
+['What must a driver do before entering a highway',()=>DG.driveway()],
+['To get your vehicle out of a skid',()=>D(BG('#e8eef3')+RV(60,80,'#e8eef3')+`<path d="M104 190q-14 -30 4 -60M128 190q-14 -30 4 -60" fill="none" stroke="#111" stroke-width="3"/>`+car(112,100,-32,CA,'')+tag(100,20,'SKID ON ICE'))],
+['In fog, you should use',()=>D(BG('#b9c0c7')+RV(60,80,'#d9dde1')+beam(120,120,50)+car(120,138,0,CA,'')+`<rect width="200" height="200" fill="#fff" opacity=".45"/>`+tag(100,20,'FOG')+QT('WHICH LIGHTS ?'))],
+['When may you drive on the right shoulder',()=>D(BG()+`<rect x="50" width="80" height="200" fill="${RD}"/><rect x="130" width="26" height="200" fill="#8a8f96"/><path d="M90 0V200" stroke="${Y}" stroke-width="2"/><path d="M130 0V200" stroke="#fff" stroke-width="2"/>`+car(110,70,0,CB,'')+arw('M104 52Q100 40 76 38')+car(110,150,0,CA,'')+tag(160,180,'SHOULDER')+tag(40,20,'TURNING LEFT'))],
+['On a two-way road, you must pass a streetcar',()=>D(BG()+RV(40,120)+`<path d="M70 0V200M130 0V200" stroke="#fff" stroke-width="2" stroke-dasharray="12 10"/><path d="M112 0V200M118 0V200" stroke="#ccc" stroke-width="1.5"/>`+veh(115,70,0,R,22,64)+car(115,160,0,CA,'')+tag(160,20,'STREETCAR')+QT('PASS ON WHICH SIDE ?'))],
+['It is illegal to drive in reverse on a divided road',()=>D(BG()+`<rect x="20" width="70" height="200" fill="${RD}"/><rect x="110" width="70" height="200" fill="${RD}"/><rect x="90" width="20" height="200" fill="#5f8f4c"/>`+car(145,90,0,CA,'')+arw('M145 112V160')+sign(100,40,'MAXIMUM','?')+tag(145,184,'REVERSING'))],
+['You see continuity lines',()=>D(BG()+`<rect x="30" width="140" height="200" fill="${RD}"/><path d="M100 0V200" stroke="#fff" stroke-width="6" stroke-dasharray="10 5"/><path d="M30 0V200" stroke="${Y}" stroke-width="2"/>`+car(135,140,0,CA,'')+tag(66,20,'CONTINUITY LINES'))],
+['A police officer signals you to pull over',()=>D(BG()+RV()+car(128,80,0,CA,'')+polCar(128,130,0)+`<rect x="20" y="60" width="30" height="40" fill="#fff" stroke="#111" stroke-width="2"/><path d="M25 70h20M25 78h20M25 86h14" stroke="#111" stroke-width="2"/>`+T(36,116,'LICENCE',8)+T(36,126,'PERMIT',8)+T(36,136,'INSURANCE',8))],
+['Snow-removal vehicles on public roads',()=>D(BG('#e8eef3')+RV(60,80,'#e8eef3')+veh(110,110,0,'#ff8a1c',26,60,`<rect x="-20" y="-36" width="40" height="7" fill="#111"/><circle cx="0" cy="-8" r="6" fill="#fff" stroke="#111" stroke-width="1.5"/>`)+T(110,105,'?',9)+QT('FLASHING LIGHT COLOUR ?'))],
+['A transit bus in a bus bay flashes',()=>D(BG()+RV()+`<path d="M140 50q22 6 22 22v56q0 16 -22 22z" fill="${RD}"/>`+veh(150,100,0,'#fff',20,56,`<rect x="-10" y="-6" width="20" height="5" fill="${R}"/>`)+`<polygon points="134,78 126,84 134,90" fill="#ff8a1c" stroke="#111"/>`+car(120,170,0,CA,'')+tag(46,20,'BUS BAY')+tag(40,90,'LEFT SIGNAL'))],
+['It is more dangerous to drive at the maximum speed limit at night',()=>D(BG(NIGHT)+RV()+beam(120,140,70)+car(120,158,0,CA,'')+sign(172,40,'MAXIMUM','80')+tag(40,20,'NIGHT'))],
+['While waiting to turn left at an intersection',()=>D(xroad()+car(108,112,0,CA,'')+car(85,40,180,CB,'')+arw('M85 58V84')+tag(150,150,'FRONT WHEELS ?',Y))],
+['Before opening the door of your parked vehicle',()=>D(BG('#c9ccd1')+`<rect width="130" height="200" fill="${RD}"/><path d="M130 0V200" stroke="#fff" stroke-width="4"/>`+car(114,90,0,CA,'')+`<path d="M105 86L86 96" stroke="#111" stroke-width="4"/>`+bikeTop(88,160)+arw('M88 140V112')+tag(46,20,'DOOR OPENING'))],
+];
+Q.forEach(q=>{if(q.img||q.o[0].p)return;const m=IMG.find(e=>q.q.startsWith(e[0]));if(m)q.img=m[1]()});
+
 /* ---------- app ---------- */
 const $=s=>document.querySelector(s);
 const app=$('#app');
